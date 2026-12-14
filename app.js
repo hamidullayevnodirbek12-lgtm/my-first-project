@@ -1,3 +1,4 @@
+const API_BASE = (window.FOR_MY_LOVE_API_URL || "").replace(/\/$/, "");
 const box = document.querySelector("#prompt");
 const send = document.querySelector("#send");
 const chat = document.querySelector("#chat");
@@ -31,7 +32,7 @@ async function submit() {
   const waiting = add("assistant", "Vazifani tahlil qilyapman…");
 
   try {
-    const response = await fetch("/api/chat", {
+    const response = await fetch(API_BASE + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: history })
@@ -45,7 +46,7 @@ async function submit() {
     status.textContent = "Agent ready · Web search enabled";
   } catch (error) {
     waiting.remove();
-    add("assistant", error.message + "\n\nSayt GitHub Pages'da ochilgan bo'lsa, u yerda /api/chat backend ishlamaydi. Node.js serverni alohida hostingga joylash kerak.");
+    add("assistant", error.message + "\n\nGitHub Pages faqat interfeysni ko'rsatadi. Backend URL config.js fayliga kiritilib, Node.js server alohida hostingda ishlashi kerak.");
     status.textContent = "Backend connection required";
   } finally {
     send.disabled = false;
@@ -77,7 +78,7 @@ document.querySelector("#new").addEventListener("click", () => {
 
 async function checkServer() {
   try {
-    const response = await fetch("/api/health");
+    const response = await fetch(API_BASE + "/api/health");
     const data = await response.json();
     status.textContent = data.aiConfigured
       ? "Agent ready · Web search enabled"
