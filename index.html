@@ -1,1 +1,59 @@
-<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3b0718"><title>For My Love AI</title><link rel="stylesheet" href="style.css"></head><body><main class="app"><aside class="side"><div class="logo">♥</div><h2>For My Love</h2><p class="sub">PERSONAL AI</p><button id="new">＋ New chat</button><p class="label">WORKSPACE</p><div class="nav active">✦ AI Assistant</div><div class="nav">⌕ Web search <small>Coming soon</small></div><div class="nav">⌘ Coding</div><div class="nav">▧ File assistant</div><div class="nav">▣ Image analysis</div><div class="nav">文 Translation</div><div class="foot">♥ Made with care</div></aside><section class="main"><header><span>♥ For My Love AI</span><span class="pill">AI WORKSPACE</span></header><div class="chat" id="chat"><section class="welcome" id="welcome"><div class="heart">♥</div><small>YOUR PERSONAL AI COMPANION</small><h1>What shall we<br><span>create today?</span></h1><p>Ask questions, explore ideas, write code, learn languages, and turn your plans into action.</p><div class="cards"><button data-prompt="Menga zamonaviy portfolio sayt uchun HTML, CSS va JavaScript kodini yozib ber.">✦ Create a website</button><button data-prompt="Ushbu mavzuni sodda va tushunarli qilib tushuntir: ">◈ Explain a topic</button><button data-prompt="Quyidagi matnni ingliz tiliga tarjima qil: ">文 Translate text</button><button data-prompt="Menga bosqichma-bosqich reja tuzib ber: ">⌁ Build a plan</button></div></section><div id="messages"></div></div><div class="composer"><textarea id="prompt" rows="1" placeholder="Message For My Love AI…"></textarea><div class="tools"><small>Enter to send · Shift + Enter for new line</small><button id="send">↑</button></div></div><p class="disclaimer">AI can make mistakes. Connect the server API to enable live AI responses.</p></section></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#3b0718">
+  <title>For My Love AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <aside class="side">
+      <div class="logo">♥</div>
+      <h2>For My Love</h2>
+      <p class="sub">PERSONAL AI AGENT</p>
+      <button id="new">＋ New chat</button>
+      <p class="label">WORKSPACE</p>
+      <div class="nav active">✦ AI Agent</div>
+      <div class="nav">⌕ Web search <small>Agent tool</small></div>
+      <div class="nav">⌘ Coding <small>Chat-based</small></div>
+      <div class="nav">▧ File assistant <small>Not connected</small></div>
+      <div class="nav">▣ Image analysis <small>Not connected</small></div>
+      <div class="nav">文 Translation</div>
+      <div class="foot">♥ Made with care</div>
+    </aside>
+    <section class="main">
+      <header>
+        <span>♥ For My Love AI</span>
+        <span class="pill">AGENT WORKSPACE</span>
+      </header>
+      <div class="chat" id="chat">
+        <section class="welcome" id="welcome">
+          <div class="heart">♥</div>
+          <small>YOUR PERSONAL AI AGENT</small>
+          <h1>What shall we<br><span>create today?</span></h1>
+          <p>Research the web, solve problems, write code, learn languages, and plan multi-step tasks.</p>
+          <div class="cards">
+            <button data-prompt="Internetdan izlab, eng ishonchli manbalar bilan tushuntir: ">⌕ Research the web</button>
+            <button data-prompt="Menga zamonaviy portfolio sayt uchun HTML, CSS va JavaScript kodini yozib ber.">✦ Create a website</button>
+            <button data-prompt="Quyidagi mavzuni bosqichma-bosqich tushuntir: ">◈ Explain a topic</button>
+            <button data-prompt="Quyidagi matnni ingliz tiliga tarjima qil: ">文 Translate text</button>
+            <button data-prompt="Maqsadim uchun bajariladigan aniq reja tuz va har bir bosqichni izohla: ">⌁ Plan a task</button>
+          </div>
+        </section>
+        <div id="messages"></div>
+      </div>
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Give your agent a task…"></textarea>
+        <div class="tools">
+          <small id="agent-status">Checking agent connection…</small>
+          <button id="send" aria-label="Send message">↑</button>
+        </div>
+      </div>
+      <p class="disclaimer">Web research is enabled on the backend. File/image tools and external actions need additional integrations.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
