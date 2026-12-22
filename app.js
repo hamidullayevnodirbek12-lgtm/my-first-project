@@ -68,7 +68,7 @@ async function submit() {
     history = history.slice(-40);
     saveHistory();
     add("assistant", data.reply);
-    status.textContent = "Agent ready · Web search enabled";
+    status.textContent = "Agent ready · Gemini free tier";
   } catch (error) {
     waiting.remove();
     add("assistant", error.message + "\n\nBackend ulanmagan yoki API sozlamasi noto'g'ri. Server sozlamalarini tekshiring.");
@@ -107,7 +107,7 @@ async function checkServer() {
     const response = await fetch(API_BASE + "/api/health");
     const data = await response.json();
     status.textContent = data.aiConfigured
-      ? "Agent ready · Web search enabled"
+      ? "Agent ready · Gemini free tier"
       : "Server online · API key required";
   } catch {
     status.textContent = "Connect Node.js backend to activate agent";
