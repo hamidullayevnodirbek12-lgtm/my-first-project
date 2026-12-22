@@ -2,8 +2,12 @@ services:
   - type: web
     name: for-my-love-ai
     runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: OPENAI_API_KEY
         sync: false
