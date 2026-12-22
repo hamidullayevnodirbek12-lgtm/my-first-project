@@ -1,6 +1,5 @@
 import "dotenv/config";
 import express from "express";
-import OpenAI from "openai";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,29 +8,30 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(dir));
 
-const ai = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null;
-
 const instructions = `You are For My Love AI, a multilingual personal AI agent.
-Reply in the user's language. Be accurate, practical, and transparent.
-For tasks, break the work into clear steps, complete what you can, and state what remains.
-Use web search for current facts, recent events, prices, documentation, and anything that may have changed.
-When using web search, include source links/citations in your answer where available.
-You may research, reason, write, translate, explain, plan, and generate code.
-Never claim to have changed an external account, deployed software, sent a message, purchased anything, or performed an action unless a connected tool actually did it.
-Do not ask for or expose API keys, passwords, or other secrets. Do not perform consequential external actions without explicit user approval.
-If a request needs file/image input or external integrations that are not connected, explain that limitation clearly.`;
+Reply in the user's language. Be accurate, practical, warm, and transparent.
+For tasks, break the work into clear steps and complete what you can.
+You may research from your trained knowledge, reason, write, translate, explain, plan, and generate code.
+Do not claim to have changed an external account, deployed software, sent a message, or performed an action unless a connected tool actually did it.
+Do not ask for or expose API keys, passwords, or other secrets.
+Your knowledge may not include the latest events. Be honest when current verification is unavailable.`;
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, aiConfigured: Boolean(ai), agent: true, webSearch: Boolean(ai) });
+  res.json({
+    ok: true,
+    aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    agent: true,
+    provider: "Gemini",
+    webSearch: false
+  });
 });
 
 app.post("/api/chat", async (req, res) => {
   try {
-    if (!ai) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
       return res.status(503).json({
-        error: "Serverda OPENAI_API_KEY sozlanmagan. Hosting Environment Variables bo'limiga kalit qo'shing."
+        error: "Gemini API kaliti sozlanmagan. Render Environment Variables bo'limiga GEMINI_API_KEY qo'shing."
       });
     }
 
@@ -48,31 +48,63 @@ app.post("/api/chat", async (req, res) => {
       return res.status(400).json({ error: "Xabar topilmadi." });
     }
 
-    const input = safeMessages.map((item) => ({
-      role: item.role,
-      content: item.content.slice(0, 12000)
+    const contents = safeMessages.map((item) => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.content.slice(0, 12000) }]
     }));
 
-    const response = await ai.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-5.4",
-      instructions,
-      tools: [{ type: "web_search" }],
-      max_tool_calls: 3,
-      input
-    });
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: instructions }] },
+          contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+        }),
+        signal: AbortSignal.timeout(60000)
+      }
+    );
 
-    res.json({
-      reply: response.output_text || "Javob yaratilmadi. Qayta urinib ko'ring.",
-      agent: true
-    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("Gemini API error:", response.status, data?.error?.status || "unknown");
+      if (response.status === 429) {
+        return res.status(429).json({
+          error: "Gemini bepul tarifining vaqtinchalik limiti tugadi. Birozdan keyin qayta urinib ko'ring."
+        });
+      }
+      if (response.status === 400 || response.status === 403) {
+        return res.status(502).json({
+          error: "Gemini API kaliti yoki model ruxsatini tekshirish kerak. Render sozlamalaridagi GEMINI_API_KEY ni tekshiring."
+        });
+      }
+      return res.status(502).json({ error: "Gemini xizmati hozir javob bermadi. Keyinroq qayta urinib ko'ring." });
+    }
+
+    const reply = data?.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text || "")
+      .join("")
+      .trim();
+
+    if (!reply) {
+      return res.status(502).json({ error: "Gemini bo'sh javob qaytardi. Qayta urinib ko'ring." });
+    }
+
+    res.json({ reply, agent: true, provider: "Gemini" });
   } catch (error) {
-    console.error("AI request failed:", error);
+    console.error("Gemini request failed:", error.name || "Error");
     res.status(500).json({
-      error: "AI so'rovi bajarilmadi. API kaliti, modelga kirish huquqi va billing sozlamalarini tekshiring."
+      error: "AI so'rovi bajarilmadi. Server aloqasini tekshirib, qayta urinib ko'ring."
     });
   }
 });
 
 app.listen(process.env.PORT || 3000, () => {
-  console.log("For My Love AI agent started");
+  console.log("For My Love AI agent started (Gemini free tier)");
 });
