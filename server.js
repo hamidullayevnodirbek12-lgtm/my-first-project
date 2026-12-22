@@ -19,7 +19,7 @@ Your knowledge may not include the latest events. Be honest when current verific
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
-    aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    aiConfigured: Boolean(process.env.GEMINI_API_KEY || process.env.Gemini_API_Key),
     agent: true,
     provider: "Gemini",
     webSearch: false
