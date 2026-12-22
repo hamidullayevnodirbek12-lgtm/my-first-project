@@ -53,7 +53,7 @@ app.post("/api/chat", async (req, res) => {
       parts: [{ text: item.content.slice(0, 12000) }]
     }));
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
