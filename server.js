@@ -28,7 +28,7 @@ app.get("/api/health", (_req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY || process.env.Gemini_API_Key;
     if (!apiKey) {
       return res.status(503).json({
         error: "Gemini API kaliti sozlanmagan. Render Environment Variables bo'limiga GEMINI_API_KEY qo'shing."
