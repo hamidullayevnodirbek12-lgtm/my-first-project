@@ -61,6 +61,12 @@ app.post("/api/trees", rate, async (req,res) => {
   await pool.query("INSERT INTO trees(id,slug,owner_token,name) VALUES($1,$2,$3,$4)",[treeId,slug,secret,name]);
   res.status(201).json({slug,ownerToken:secret,name,url:"/t/"+slug});
 });
+app.patch("/api/trees/:slug", owner, async (req,res) => {
+  const decoration=clean(req.body.decoration,8);
+  if(!["🔴","🔵","🟡","💜","✨","🎀"].includes(decoration)) return res.status(400).json({error:"Bezak noto‘g‘ri."});
+  await pool.query("UPDATE trees SET decoration=$1 WHERE id=$2",[decoration,req.treeId]);
+  res.json({ok:true,decoration});
+});
 app.get("/api/trees/:slug", async (req,res) => {
   const q=await pool.query("UPDATE trees SET visits=visits+1 WHERE slug=$1 RETURNING id,slug,name,decoration,visits,created_at",( [req.params.slug] ));
   if(!q.rowCount) return res.status(404).json({error:"Archa topilmadi."});
